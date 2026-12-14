@@ -39,3 +39,20 @@ Netlify cannot run the Express API with a JSON file database, so use it for the 
    Netlify reads `netlify.toml` (build command `npm run build`, publish folder `dist`).
 4. Set `SITE_URL` on Render to your Netlify URL (for example `https://aitransform.netlify.app`) so affiliate links are correct.
 5. Test login and sign up on the Netlify URL. Session cookies pass through the redirect, but confirm this during testing.
+
+## Free deployment on Vercel (website + API, no card)
+The API runs as a Vercel serverless function (`api/[...slug].js`). The website is served from the same project.
+
+1. Push this code to GitHub (`git push origin main`).
+2. In Vercel, open the project **Settings > Environment Variables** and add:
+   - `MONGODB_URI`: Atlas connection string with the password filled in (mark as **Sensitive**)
+   - `MONGODB_DB`: `aitransform`
+   - `SITE_URL`: your Vercel URL, e.g. `https://aitransform-website.vercel.app`
+   - `TRUST_PROXY`: `1`
+3. Redeploy (**Deployments > Redeploy**) so the variables take effect.
+4. Check `https://<your-vercel-url>/api/health`. It should return `{"ok":true}`.
+5. Sign up and log in on the live site, then check Atlas (Browse Collections) that `users` has the account.
+
+Notes for the free plan:
+- Rate limits are counted per serverless instance, so they are looser than on a single server. Limits are still enforced per instance; a shared store (Redis or Atlas-based counters) is the production fix.
+- Each cold start reconnects to MongoDB, so the first request after idle may take a few seconds.
