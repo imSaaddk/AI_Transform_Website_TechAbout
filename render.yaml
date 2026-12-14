@@ -1,0 +1,19 @@
+# Render blueprint: one free web service that builds the website and runs the API.
+# Deploy: Render dashboard > New > Blueprint > connect this repository.
+services:
+  - type: web
+    name: aitransform
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build && npm install --prefix backend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: 1
+      - key: SITE_URL
+        sync: false   # set to your Render URL, e.g. https://aitransform.onrender.com
+      - key: DATA_FILE
+        value: /tmp/aitransform/db.json

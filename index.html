@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO: default meta title & description (pages override these at runtime via useDocumentMeta) -->
+    <title>aiTransform.com — AI Tools &amp; Business Transformation Platform</title>
+    <meta
+      name="description"
+      content="aiTransform.com brings powerful AI tools for writing, design, analytics, and automation together in one secure platform to help businesses transform faster."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="canonical" href="https://aitransform.com/" />
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="aiTransform.com" />
+    <meta property="og:title" content="aiTransform.com — AI Tools &amp; Business Transformation Platform" />
+    <meta
+      property="og:description"
+      content="Powerful AI tools for writing, design, analytics, and automation — all in one secure platform."
+    />
+    <meta property="og:url" content="https://aitransform.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Apply the saved / system theme before first paint to avoid a flash of the wrong theme -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to use aiTransform.com.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
