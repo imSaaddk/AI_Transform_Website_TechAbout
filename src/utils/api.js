@@ -6,6 +6,7 @@
 import { getActiveAttribution } from './affiliateStore';
 import { withRateLimit } from './apiClient';
 import { request } from './http';
+import { setSignedInUser } from './authState';
 
 export const submitContactForm = withRateLimit(
   'contact',
@@ -21,7 +22,11 @@ export const subscribeToNewsletter = withRateLimit(
 
 export const loginUser = withRateLimit(
   'login',
-  ({ email, password, remember }) => request('/auth/login', { method: 'POST', body: { email, password, remember } }),
+  ({ email, password, remember }) =>
+    request('/auth/login', { method: 'POST', body: { email, password, remember } }).then((result) => {
+      setSignedInUser(result.user);
+      return result;
+    }),
   ({ email }) => email
 );
 
@@ -32,9 +37,9 @@ export const registerUser = withRateLimit(
       method: 'POST',
       // Credit the referral (if any) to the affiliate who sent this visitor.
       body: { name, email, password, referralCode: getActiveAttribution()?.code },
+    }).then((result) => {
+      setSignedInUser(result.user);
+      return result;
     }),
   ({ email }) => email
 );
-
-export const logoutUser = () => request('/auth/logout', { method: 'POST' });
-export const fetchCurrentUser = () => request('/auth/me');

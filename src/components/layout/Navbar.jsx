@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import Logo from '../ui/Logo';
 import ThemeToggle from '../ui/ThemeToggle';
 import { mainNav } from '../../config/navigation';
+import { signOut, useSignedInUser } from '../../utils/authState';
 
 /** Returns a matcher that decides whether a nav link (path or "/#hash") is currently active. */
 function useActiveMatcher() {
@@ -25,6 +26,14 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const location = useLocation();
   const isActive = useActiveMatcher();
+  const navigate = useNavigate();
+  const user = useSignedInUser(); // undefined while checking, null when signed out
+
+  async function handleLogout() {
+    await signOut();
+    setOpen(false);
+    navigate('/');
+  }
 
   // Close the mobile menu after any navigation.
   useEffect(() => {
@@ -103,12 +112,20 @@ export default function Navbar() {
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <div className="hidden items-center gap-2 md:flex">
-            <Button to="/login" variant="ghost" size="sm">
-              Log in
-            </Button>
-            <Button to="/signup" size="sm">
-              Sign up
-            </Button>
+            {user ? (
+              <Button variant="secondary" size="sm" onClick={handleLogout}>
+                Log out
+              </Button>
+            ) : user === null ? (
+              <>
+                <Button to="/login" variant="ghost" size="sm">
+                  Log in
+                </Button>
+                <Button to="/signup" size="sm">
+                  Sign up
+                </Button>
+              </>
+            ) : null}
           </div>
 
           {/* Mobile hamburger */}
@@ -152,12 +169,20 @@ export default function Navbar() {
                 );
               })}
             </ul>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <Button to="/login" variant="secondary">
-                Log in
-              </Button>
-              <Button to="/signup">Sign up</Button>
-            </div>
+            {user ? (
+              <div className="mt-4">
+                <Button variant="secondary" fullWidth onClick={handleLogout}>
+                  Log out
+                </Button>
+              </div>
+            ) : user === null ? (
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Button to="/login" variant="secondary">
+                  Log in
+                </Button>
+                <Button to="/signup">Sign up</Button>
+              </div>
+            ) : null}
           </div>
         </div>
       </nav>
