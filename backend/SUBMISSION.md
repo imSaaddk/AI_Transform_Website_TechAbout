@@ -27,7 +27,7 @@ Run with `npm test` in `backend/`.
 2. In the project root: `npm install && npm run dev` (port 5173, `/api` proxied to 4000)
 
 ## Known limitations
-- Storage is a JSON file, suitable for one process. Production should use PostgreSQL or MongoDB with a Redis rate limit store.
+- Storage: MongoDB (set MONGODB_URI). Rate limit counters are in memory, so multiple server instances need a shared Redis store.
 - Payments are simulated. Card numbers are rejected by the API; a real provider (for example Stripe) should tokenize them.
 - No email delivery, password reset or admin console yet.
 - The AI Vision and AI Code Generator pages still run locally.
