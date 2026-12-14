@@ -1,0 +1,18 @@
+# Netlify hosts the website (static files). The API runs on a separate backend host (for example Render),
+# so Netlify forwards /api/* requests to it.
+# Replace BACKEND_URL with your backend address, e.g. https://aitransform-api.onrender.com
+[build]
+  command = "npm install && npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/api/*"
+  to = "BACKEND_URL/api/:splat"
+  status = 200
+  force = true
+
+# Client-side routes (e.g. /login, /support) load index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

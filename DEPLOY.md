@@ -23,3 +23,13 @@ One free web service runs the website and the API together.
 npm install && npm run build && npm install --prefix backend
 npm start --prefix backend        # open http://localhost:4000
 ```
+
+## Netlify (website) + Render (API)
+Netlify cannot run the Express API with a JSON file database, so use it for the website only.
+
+1. Deploy the backend on Render as described above and copy its URL.
+2. In `netlify.toml`, replace `BACKEND_URL` with that URL.
+3. On Netlify: **Add new site > Import an existing project** and select the GitHub repository.
+   Netlify reads `netlify.toml` (build command `npm run build`, publish folder `dist`).
+4. Set `SITE_URL` on Render to your Netlify URL (for example `https://aitransform.netlify.app`) so affiliate links are correct.
+5. Test login and sign up on the Netlify URL. Session cookies pass through the redirect, but confirm this during testing.
