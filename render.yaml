@@ -15,5 +15,7 @@ services:
         value: 1
       - key: SITE_URL
         sync: false   # set to your Render URL, e.g. https://aitransform.onrender.com
-      - key: DATA_FILE
-        value: /tmp/aitransform/db.json
+      - key: MONGODB_URI
+        sync: false   # paste your MongoDB Atlas connection string
+      - key: MONGODB_DB
+        value: aitransform

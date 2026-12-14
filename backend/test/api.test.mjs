@@ -6,8 +6,11 @@ import { openDb } from '../src/db.js';
 import { createLimiters } from '../src/lib/policies.js';
 import { MemoryStore } from '../src/lib/rateLimit.js';
 
-// In-memory database and generous limits for every policy except the ones a test checks explicitly.
-const db = openDb(null);
+// Uses MongoDB when TEST_MONGODB_URI is set (a fresh database is created and dropped), otherwise in memory.
+const db = await openDb({
+  uri: process.env.TEST_MONGODB_URI,
+  dbName: `aitransform_test_${Date.now()}`,
+});
 const config = buildConfig({}, {});
 const limiters = createLimiters({
   store: new MemoryStore(),
@@ -15,7 +18,10 @@ const limiters = createLimiters({
 });
 const server = createApp({ db, config, limiters }).listen(0);
 const base = `http://127.0.0.1:${server.address().port}`;
-after(() => server.close());
+after(async () => {
+  server.close();
+  await db.destroy();
+});
 
 let counter = 0;
 const uniqueEmail = (prefix) => `${prefix}${++counter}@example.com`;

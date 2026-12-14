@@ -17,6 +17,9 @@ export function buildConfig(env = process.env, overrides = {}) {
   const config = {
     port: toNumber(env.PORT, 4000),
     isProduction: env.NODE_ENV === 'production',
+    // MongoDB connection string. When set, it is used instead of the JSON file.
+    mongodbUri: env.MONGODB_URI || '',
+    mongodbDb: env.MONGODB_DB || 'aitransform',
     dataFile: env.DATA_FILE || path.join(here, '..', 'data', 'db.json'),
     // Built website (vite build output). When present, the API also serves the website, so one service runs everything.
     staticDir: env.STATIC_DIR || path.join(here, '..', '..', 'dist'),

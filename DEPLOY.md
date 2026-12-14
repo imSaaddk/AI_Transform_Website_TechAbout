@@ -10,10 +10,16 @@ One free web service runs the website and the API together.
    `https://aitransform.onrender.com`). You can add it later under **Environment**.
 4. Open `https://<your-service>.onrender.com/api/health`. It should return `{"ok":true}`.
 
+## Database: MongoDB Atlas (free)
+1. Create a free cluster at mongodb.com/atlas. Check the signup page for current requirements.
+2. **Database Access:** add a user with a password (read and write on any database).
+3. **Network Access:** allow `0.0.0.0/0` (free hosts do not have fixed IP addresses).
+4. **Connect > Drivers:** copy the connection string. Replace `<password>` with your user's password.
+5. Put it in the hosting service's `MONGODB_URI` setting. Do not commit it to GitHub.
+
 ## Important limits of the free plan
-- **Data is not permanent.** The free plan has no persistent disk, so accounts, tickets and
-  affiliate data reset when the service restarts or redeploys. Use a free managed database
-  (for example Neon or Supabase PostgreSQL) before accepting real users.
+- **The API host is separate from the database.** Data is kept in MongoDB, so accounts,
+  tickets and affiliate data survive restarts and redeploys.
 - **The service sleeps** after about 15 minutes without traffic. The first request after that
   takes around 30 seconds.
 - **Payments and email are not connected.** See `backend/README.md` for production steps.

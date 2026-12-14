@@ -30,7 +30,9 @@ requests to port 4000 (see `vite.config.js`), so the frontend and backend work t
 | `SITE_URL` | `http://localhost:5173` | Public website URL, used to build affiliate links |
 | `CORS_ORIGIN` | empty | Only needed when the frontend is served from another origin |
 | `TRUST_PROXY` | `0` | Number of proxies in front of the API. Use `1` behind Nginx, a load balancer or a PaaS |
-| `DATA_FILE` | `data/db.json` | Location of the JSON database file |
+| `MONGODB_URI` | empty | MongoDB connection string. Required in production |
+| `MONGODB_DB` | `aitransform` | Database name inside the MongoDB cluster |
+| `DATA_FILE` | `data/db.json` | JSON file, used only when `MONGODB_URI` is empty (local development) |
 
 Set `TRUST_PROXY` correctly. If it is `1` and the API is exposed directly, clients can fake their IP
 address and bypass IP-based rate limits. If it is `0` behind a proxy, every user appears to share one IP.
@@ -96,11 +98,18 @@ test/
   rateLimit.test.mjs unit tests for the rate limiter
 ```
 
+## Database
+
+Data is stored in MongoDB when `MONGODB_URI` is set. Collections: `users`, `sessions`, `tickets`,
+`affiliate_events`, `contacts`, `newsletter`, and `meta` (ticket and invoice counters). The API keeps a copy in
+memory and writes only changed documents. Writes happen in order, and a failed write is retried on the next save.
+
+Run `TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm test` to run the whole test suite against MongoDB,
+including the restart test.
+
 ## Going to production
 
-The JSON file is fine for a single server and a small audience. Before real traffic:
-
-1. **Database:** move `db.js` to PostgreSQL or MongoDB. The data shapes are simple.
+1. **Database:** MongoDB is configured. Use an Atlas cluster with a dedicated database user, and allow only the hosting provider's IP range (or 0.0.0.0/0 for free hosts that have no fixed IPs).
 2. **Rate limits across instances:** replace `MemoryStore` with a Redis-backed store (`INCR` plus `PEXPIRE`).
 3. **Payments:** connect Stripe (or another provider). Use Stripe Elements or Checkout so card numbers never reach
    this server, and handle webhooks to confirm invoices. The `/subscription/card` endpoint already refuses a
